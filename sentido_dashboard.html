@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentido de Vida - Interactive Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #0D9488;
+            --secondary: #5EEAD4;
+            --accent: #F97316;
+            --dark: #134E4A;
+            --light: #F0FDFA;
+            --text: #1E293B;
+            --muted: #64748B;
+            --danger: #DC2626;
+            --success: #059669;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #F0FDFA 0%, #E0F2FE 100%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(13, 148, 136, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .nav-tab {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .nav-tab:hover {
+            background: var(--light);
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(13, 148, 136, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .card-value {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .card-label {
+            font-size: 0.9em;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        
+        .card-description {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #E5E7EB;
+            font-size: 0.9em;
+            color: var(--text);
+        }
+        
+        /* Tooltip / Flashcard */
+        .tooltip {
+            position: absolute;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            z-index: 1000;
+            min-width: 300px;
+            max-width: 400px;
+            display: none;
+            animation: tooltipFadeIn 0.3s ease;
+        }
+        
+        @keyframes tooltipFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .tooltip.active {
+            display: block;
+        }
+        
+        .tooltip h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .tooltip-section {
+            margin-bottom: 12px;
+        }
+        
+        .tooltip-section strong {
+            color: var(--dark);
+        }
+        
+        .tooltip-list {
+            margin-left: 15px;
+            margin-top: 5px;
+        }
+        
+        .tooltip-list li {
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: var(--light);
+            color: var(--dark);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        
+        tr:hover {
+            background: var(--light);
+        }
+        
+        .metric-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+        
+        .badge-danger {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+        
+        .badge-warning {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+        
+        .badge-info {
+            background: var(--light);
+            color: var(--primary);
+        }
+        
+        .chart-placeholder {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .expandable-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .expandable-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+        
+        .expandable-header:hover {
+            background: var(--light);
+        }
+        
+        .expandable-header h3 {
+            color: var(--primary);
+            font-size: 1.3em;
+        }
+        
+        .expandable-icon {
+            font-size: 1.5em;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+        
+        .expandable-icon.expanded {
+            transform: rotate(180deg);
+        }
+        
+        .expandable-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        
+        .expandable-content.expanded {
+            max-height: 2000px;
+            padding-top: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #E5E7EB;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px var(--primary);
+        }
+        
+        .timeline-month {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .timeline-details {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tooltip {
+                min-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 Sentido de Vida</h1>
+            <p>Interactive Financial Dashboard & Business Plan Explorer</p>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-section="overview">Overview</div>
+            <div class="nav-tab" data-section="unit-economics">Unit Economics</div>
+            <div class="nav-tab" data-section="projections">Financial Projections</div>
+            <div class="nav-tab" data-section="use-of-funds">Use of Funds</div>
+            <div class="nav-tab" data-section="growflow">GrowFlow Engine</div>
+            <div class="nav-tab" data-section="expansion">Expansion Plan</div>
+            <div class="nav-tab" data-section="risks">Risk Analysis</div>
+        </div>
+        
+        <!-- SECTION: OVERVIEW -->
+        <div class="section active" id="overview">
+            <div class="card-grid">
+                <div class="card" data-tooltip="investment-ask">
+                    <div class="card-header">
+                        <div class="card-icon">💰</div>
+                    </div>
+                    <div class="card-value">$55K - $111K</div>
+                    <div class="card-label">Investment Ask (Seed)</div>
+                    <div class="card-description">
+                        Two funding options: MVP Aggressive ($55K) for fast validation, or Seed Growth ($111K) for premium brand build
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="break-even">
+                    <div class="card-header">
+                        <div class="card-icon">🎯</div>
+                    </div>
+                    <div class="card-value">17</div>
+                    <div class="card-label">Break-Even Patients</div>
+                    <div class="card-description">
+                        Monthly: $34,000 revenue | Timeline: Month 5-7 with GrowFlow
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="monthly-profit">
+                    <div class="card-header">
+                        <div class="card-icon">📈</div>
+                    </div>
+                    <div class="card-value">$3,900</div>
+                    <div class="card-label">Monthly Profit (20 patients)</div>
+                    <div class="card-description">
+                        At target capacity: $40K revenue, $20K COGS, $16.1K fixed costs
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="gross-margin">
+                    <div class="card-header">
+                        <div class="card-icon">💎</div>
+                    </div>
+                    <div class="card-value">50%</div>
+                    <div class="card-label">Gross Margin</div>
+                    <div class="card-description">
+                        $2,000 revenue/patient → $1,000 COGS → $1,000 gross profit
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="cac-reduction">
+                    <div class="card-header">
+                        <div class="card-icon">🤖</div>
+                    </div>
+                    <div class="card-value">80%</div>
+                    <div class="card-label">CAC Reduction (GrowFlow)</div>
+                    <div class="card-description">
+                        Traditional: $200-500/patient | GrowFlow: $40-80/patient
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="runway">
+                    <div class="card-header">
+                        <div class="card-icon">⏱️</div>
+                    </div>
+                    <div class="card-value">7 months</div>
+                    <div class="card-label">Runway (with revenue ramp)</div>
+                    <div class="card-description">
+                        Cash-positive by Month 5-7 | Both funding options
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Executive Summary -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>📋 Executive Summary</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <p style="margin-bottom: 15px;"><strong>Sentido de Vida</strong> is a premium wellness clinic combining functional medicine with an AI-powered growth engine called <strong>GrowFlow</strong>.</p>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">The Problem We Solve</h4>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Unsustainable CAC:</strong> Traditional wellness clinics spend $200-500/patient on marketing</li>
+                        <li><strong>Low Patient Volume:</strong> 70% of wellness clinics fail within 2 years</li>
+                        <li><strong>No Scalability:</strong> Physical clinics hit revenue ceilings quickly</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Our Solution</h4>
+                    <p><strong>Hybrid Model:</strong> Premium clinic ($2K/month membership) + GrowFlow AI (automated content marketing reducing CAC by 80%)</p>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Market Opportunity</h4>
+                    <p>$1.5 Trillion global wellness market. Targeting affluent Mexican middle class in Averanda/Cuernavaca (500K metro population).</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION: UNIT ECONOMICS -->
+        <div class="section" id="unit-economics">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">💵 Unit Economics Deep Dive</h2>
+            
+            <div class="card-grid">
+                <div class="card" data-tooltip="revenue-model">
+                    <div class="card-icon">💳</div>
+                    <div class="card-value">$2,000</div>
+                    <div class="card-label">Monthly Membership Price</div>
+                    <div class="card-description">
+                        All-inclusive: Medical, Mental Health, Nutrition, Holistic Therapies, 24/7 Support
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="cogs-breakdown">
+                    <div class="card-icon">📊</div>
+                    <div class="card-value">$1,000</div>
+                    <div class="card-label">COGS per Patient</div>
+                    <div class="card-description">
+                        50% COGS: Practitioner time ($400), Labs ($200), Supplies ($150), Holistic ($100), Other ($150)
+                    </div>
+                </div>
+                
+                <div class="card" data-tooltip="fixed-costs">
+                    <div class="card-icon">🏢</div>
+                    <div class="card-value">$16,100</div>
+                    <div class="card-label">Monthly Fixed Costs</div>
+                    <div class="card-description">
+                        Rent ($2.5K), Payroll ($10K), Tech/Marketing ($3K), Operations ($600)
+                    </div>
+                </div>
+            </div>
+            
+            <!-- COGS Breakdown Table -->
+            <div class="table-container">
+                <h3 style="color: var(--primary); margin-bottom: 15px;">Variable Cost Breakdown (per patient/month)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cost Category</th>
+                            <th>Monthly $</th>
+                            <th>% of Revenue</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Practitioner Time</strong></td>
+                            <td>$400</td>
+                            <td>20%</td>
+                            <td>Pro-rated specialist hours (avg 4hrs/patient/month)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lab Work & Tests</strong></td>
+                            <td>$200</td>
+                            <td>10%</td>
+                            <td>Third-party lab services, diagnostic tests</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Supplies & Materials</strong></td>
+                            <td>$150</td>
+                            <td>7.5%</td>
+                            <td>Supplements, yoga equipment, consumables</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Holistic Therapies</strong></td>
+                            <td>$100</td>
+                            <td>5%</td>
+                            <td>Yoga instructor, Reiki practitioner (contract)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Variable Marketing</strong></td>
+                            <td>$100</td>
+                            <td>5%</td>
+                            <td>Patient acquisition attribution</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Software & Tools</strong></td>
+                            <td>$50</td>
+                            <td>2.5%</td>
+                            <td>CRM, telehealth platform</td>
+                        </tr>
+                        <tr style="background: var(--light); font-weight: bold;">
+                            <td>TOTAL COGS</td>
+                            <td>$1,000</td>
+                            <td>50%</td>
+                            <td>Gross Profit: $1,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Fixed Costs Breakdown -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>🏢 Fixed Operating Costs Breakdown ($16,100/month)</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">A. Real Estate ($2,500)</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>Rent: $2,000 (150m² in Averanda)</li>
+                        <li>Utilities: $300 (electricity, water, internet)</li>
+                        <li>Maintenance: $200 (cleaning, repairs)</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">B. Payroll ($10,000)</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>FTE</th>
+                                    <th>Monthly</th>
+                                    <th>Responsibilities</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Medical Director</td>
+                                    <td>1.0</td>
+                                    <td>$3,000</td>
+                                    <td>Functional medicine, oversight</td>
+                                </tr>
+                                <tr>
+                                    <td>Psychologist</td>
+                                    <td>1.0</td>
+                                    <td>$2,000</td>
+                                    <td>Therapy, mental health programs</td>
+                                </tr>
+                                <tr>
+                                    <td>Nutritionist</td>
+                                    <td>0.5</td>
+                                    <td>$750</td>
+                                    <td>Meal plans, body composition</td>
+                                </tr>
+                                <tr>
+                                    <td>Clinic Admin</td>
+                                    <td>1.0</td>
+                                    <td>$1,500</td>
+                                    <td>Operations, scheduling</td>
+                                </tr>
+                                <tr>
+                                    <td>Tech/Marketing Lead</td>
+                                    <td>1.0</td>
+                                    <td>$2,500</td>
+                                    <td>GrowFlow management</td>
+                                </tr>
+                                <tr>
+                                    <td>Contract Specialists</td>
+                                    <td>0.25</td>
+                                    <td>$250</td>
+                                    <td>On-call additional MDs</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">C. Marketing & Technology ($3,000)</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>GrowFlow Tech Stack: $1,600</li>
+                        <li>Paid Advertising: $800</li>
+                        <li>Content Production: $300</li>
+                        <li>Website & Hosting: $100</li>
+                        <li>CRM Tools: $200</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">D. Operations ($600)</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>Insurance: $300</li>
+                        <li>Office Supplies: $100</li>
+                        <li>Professional Services: $200</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION: FINANCIAL PROJECTIONS -->
+        <div class="section" id="projections">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">📈 Financial Projections - Year 1</h2>
+            
+            <!-- Key Metrics -->
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-value">Month 7</div>
+                    <div class="card-label">Cash-Positive Month</div>
+                    <div class="card-description">18 patients = $36K revenue = $1,900 net profit</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-value">$480K</div>
+                    <div class="card-label">Annual Revenue Run Rate</div>
+                    <div class="card-description">At 20 patients sustained from Month 8+</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-value">$46.8K</div>
+                    <div class="card-label">Annual Net Profit Potential</div>
+                    <div class="card-description">At 20 patients (9.8% net margin)</div>
+                </div>
+            </div>
+            
+            <!-- Month-by-Month Projection -->
+            <div class="table-container">
+                <h3 style="color: var(--primary); margin-bottom: 15px;">Conservative Growth Scenario (Base Case)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>New</th>
+                            <th>Total</th>
+                            <th>Revenue</th>
+                            <th>COGS</th>
+                            <th>Fixed</th>
+                            <th>Net Profit</th>
+                            <th>Cumulative P&L</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>$6,000</td>
+                            <td>$3,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$13,100</td>
+                            <td>-$13,100</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>5</td>
+                            <td>$10,000</td>
+                            <td>$5,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$11,100</td>
+                            <td>-$24,200</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>8</td>
+                            <td>$16,000</td>
+                            <td>$8,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$8,100</td>
+                            <td>-$32,300</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>2</td>
+                            <td>10</td>
+                            <td>$20,000</td>
+                            <td>$10,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$6,100</td>
+                            <td>-$38,400</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>3</td>
+                            <td>13</td>
+                            <td>$26,000</td>
+                            <td>$13,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$3,100</td>
+                            <td>-$41,500</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>2</td>
+                            <td>15</td>
+                            <td>$30,000</td>
+                            <td>$15,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-danger">-$1,100</td>
+                            <td>-$42,600</td>
+                        </tr>
+                        <tr style="background: var(--light);">
+                            <td><strong>7</strong></td>
+                            <td>3</td>
+                            <td>18</td>
+                            <td>$36,000</td>
+                            <td>$18,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-success">+$1,900</td>
+                            <td>-$40,700</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>2</td>
+                            <td>20</td>
+                            <td>$40,000</td>
+                            <td>$20,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-success">+$3,900</td>
+                            <td>-$36,800</td>
+                        </tr>
+                        <tr>
+                            <td>9-12</td>
+                            <td>0</td>
+                            <td>20</td>
+                            <td>$40,000</td>
+                            <td>$20,000</td>
+                            <td>$16,100</td>
+                            <td class="badge-success">+$3,900</td>
+                            <td>-$21,200 (end Y1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Growth Scenarios -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>🚀 Alternative Growth Scenarios</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--success); margin-bottom: 10px;">Moderate Growth (Strong GrowFlow Traction)</h4>
+                    <p>Month 1-2: 4 new/month → 8 total | Month 3-4: 4 new/month → 16 total | Month 5+: 24 patients sustained</p>
+                    <p><strong>Result:</strong> Year 1 cumulative -$10K loss, but $7,900/month profit from Month 6 onward</p>
+                    
+                    <h4 style="color: var(--success); margin: 20px 0 10px 0;">Aggressive Growth (Viral + Referrals)</h4>
+                    <p>Month 1-2: 5 new/month → 10 total | Month 3-4: 6 new/month → 22 total | Month 5+: 25-30 patients</p>
+                    <p><strong>Result:</strong> Year 1 cumulative +$40K profit, $8,900-13,900/month from Month 5</p>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Sensitivity Analysis</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Variable</th>
+                                    <th>Base Case</th>
+                                    <th>Best Case</th>
+                                    <th>Worst Case</th>
+                                    <th>Y1 P&L Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Patients (Month 12)</td>
+                                    <td>20</td>
+                                    <td>30</td>
+                                    <td>15</td>
+                                    <td>-$21K to +$50K</td>
+                                </tr>
+                                <tr>
+                                    <td>Churn Rate</td>
+                                    <td>5%</td>
+                                    <td>2%</td>
+                                    <td>10%</td>
+                                    <td>-$21K to -$60K</td>
+                                </tr>
+                                <tr>
+                                    <td>Price/Patient</td>
+                                    <td>$2,000</td>
+                                    <td>$2,500</td>
+                                    <td>$1,500</td>
+                                    <td>-$21K to +$40K</td>
+                                </tr>
+                                <tr>
+                                    <td>COGS %</td>
+                                    <td>50%</td>
+                                    <td>40%</td>
+                                    <td>60%</td>
+                                    <td>-$21K to +$30K</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION: USE OF FUNDS -->
+        <div class="section" id="use-of-funds">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">💼 Use of Funds - Detailed Allocation</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                <!-- Option A -->
+                <div class="expandable-section">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h3 style="color: var(--accent);">Option A: MVP Aggressive - $55,000</h3>
+                        <span class="expandable-icon">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 15px;"><strong>Strategy:</strong> Fast validation, lean operations, high execution risk</p>
+                        <p style="margin-bottom: 15px;"><strong>Runway:</strong> 7 months with revenue ramp</p>
+                        
+                        <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Allocation Breakdown</h4>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Real Estate & Setup: $11,000 (20%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 20%;">20%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Security Deposit: $4,000</li>
+                                <li>First Month Rent: $2,000</li>
+                                <li>Basic Furniture: $2,000</li>
+                                <li>Medical Equipment: $1,500</li>
+                                <li>Decor & Branding: $1,000</li>
+                                <li>Legal/Permits: $500</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>GrowFlow Tech & Ads: $10,000 (18%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 18%;">18%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Setup: $1,000</li>
+                                <li>Operations (3mo): $4,800</li>
+                                <li>Paid Ads: $3,000</li>
+                                <li>Influencer Seeding: $800</li>
+                                <li>Landing Page: $400</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Payroll (Lean 3mo): $24,000 (44%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 44%;">44%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Medical Director: $9,000</li>
+                                <li>Psychologist: $6,000</li>
+                                <li>Admin: $4,500</li>
+                                <li>Tech Lead (you): $4,500</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Legal & Buffer: $10,000 (18%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 18%;">18%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Legal Formation: $2,000</li>
+                                <li>Contracts: $1,500</li>
+                                <li>Insurance: $900</li>
+                                <li>Accounting: $1,000</li>
+                                <li>Emergency Buffer: $4,600</li>
+                            </ul>
+                        </div>
+                        
+                        <p style="background: var(--light); padding: 15px; border-radius: 10px; font-size: 0.9em;">
+                            <strong>⚠️ Risk:</strong> Team burnout, no nutritionist on staff, limited buffer. Must hit revenue targets by Month 2-3 or extend runway with additional capital.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Option B -->
+                <div class="expandable-section">
+                    <div class="expandable-header" onclick="toggleExpand(this)">
+                        <h3 style="color: var(--primary);">Option B: Seed Growth - $111,000</h3>
+                        <span class="expandable-icon">▼</span>
+                    </div>
+                    <div class="expandable-content">
+                        <p style="margin-bottom: 15px;"><strong>Strategy:</strong> Premium brand, reduce execution risk, longer runway</p>
+                        <p style="margin-bottom: 15px;"><strong>Runway:</strong> 7 months with revenue + buffer for pivots</p>
+                        
+                        <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Allocation Breakdown</h4>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Premium Real Estate: $30,000 (27%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 27%;">27%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Security Deposit: $4,000</li>
+                                <li>6-Month Prepay: $12,000</li>
+                                <li>Premium Furniture: $5,000</li>
+                                <li>Medical Equipment: $3,000</li>
+                                <li>Interior Design: $3,000</li>
+                                <li>Signage: $2,000</li>
+                                <li>Legal: $1,000</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>GrowFlow & Marketing Blitz: $25,000 (23%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 23%;">23%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Extended Setup: $2,000</li>
+                                <li>Operations (6mo): $9,600</li>
+                                <li>Aggressive Ads: $9,000</li>
+                                <li>Influencers: $2,400</li>
+                                <li>PR & Launch: $1,500</li>
+                                <li>SEO Audit: $500</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Full Team (6mo): $45,000 (41%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 41%;">41%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Medical Director: $18,000</li>
+                                <li>Psychologist: $12,000</li>
+                                <li>Nutritionist: $9,000</li>
+                                <li>Admin: $9,000</li>
+                                <li>Tech Lead: $15,000</li>
+                                <li>Note: First 4mo full, Mo 5-6 subsidized by revenue</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Buffer & Expansion: $11,000 (10%)</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 10%;">10%</div>
+                            </div>
+                            <ul style="margin-left: 20px; font-size: 0.9em;">
+                                <li>Operating Reserve: $6,000</li>
+                                <li>Expansion Testing: $3,000</li>
+                                <li>Equipment Upgrades: $2,000</li>
+                            </ul>
+                        </div>
+                        
+                        <p style="background: var(--light); padding: 15px; border-radius: 10px; font-size: 0.9em;">
+                            <strong>✅ Advantage:</strong> Premium experience justifies $2K pricing, full team from Day 1, buffer for testing expansion markets (Toluca, CDMX suburbs).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION: GROWFLOW -->
+        <div class="section" id="growflow">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">🤖 GrowFlow: The AI Growth Engine</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-value">$1,600</div>
+                    <div class="card-label">Monthly Cost</div>
+                    <div class="card-description">vs $15K traditional marketing team (89% savings)</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <div class="card-value">152</div>
+                    <div class="card-label">Content Pieces/Month</div>
+                    <div class="card-description">Automated across 8 platforms</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">⏱️</div>
+                    <div class="card-value">8 hrs</div>
+                    <div class="card-label">Human Hours/Month</div>
+                    <div class="card-description">QA + strategy only (95% automated)</div>
+                </div>
+            </div>
+            
+            <!-- 5-Stage Pipeline -->
+            <div class="timeline">
+                <h3 style="color: var(--primary); margin-bottom: 20px;">5-Stage Content Pipeline</h3>
+                
+                <div class="timeline-item">
+                    <div class="timeline-month">Stage 1: INPUT & CAPTURE</div>
+                    <div class="timeline-details">
+                        <p><strong>Tech:</strong> OpenAI Whisper (self-hosted transcription)</p>
+                        <p><strong>Process:</strong> Record therapy sessions (consented), yoga classes → Transcribe with 95% accuracy → Anonymize patient data → Output: Clean transcripts</p>
+                        <p><strong>Cost:</strong> $50/month | <strong>Volume:</strong> 2-3 hours/day recordable content</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-month">Stage 2: PROCESSING & CLIPPING</div>
+                    <div class="timeline-details">
+                        <p><strong>Tech:</strong> OpusClip + GetMunch (video AI)</p>
+                        <p><strong>Process:</strong> Upload 1hr video → AI extracts 10-15 viral clips (15-60sec) → Auto-reframe vertical for TikTok/IG Reels → Add captions</p>
+                        <p><strong>Cost:</strong> $29/month | <strong>Output:</strong> 300+ clips/month</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-month">Stage 3: CONTENT GENERATION</div>
+                    <div class="timeline-details">
+                        <p><strong>Tech:</strong> Claude 3.5 Sonnet + GPT-4 (API)</p>
+                        <p><strong>AI Agents Generate:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Blog Posts: 2,500 words, SEO-optimized (2x/week)</li>
+                            <li>Email Newsletters: Weekly roundup (1x/week)</li>
+                            <li>Social Copy: Captions for IG, Twitter, LinkedIn (7x/day)</li>
+                            <li>Video Scripts: Voiceover automation</li>
+                        </ul>
+                        <p><strong>Cost:</strong> $400/month API usage</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-month">Stage 4: VISUAL DESIGN</div>
+                    <div class="timeline-details">
+                        <p><strong>Tech:</strong> Midjourney + Flux (via API)</p>
+                        <p><strong>Generate:</strong> Blog hero images, quote graphics, Instagram story templates, YouTube thumbnails</p>
+                        <p><strong>Cost:</strong> $300/month | <strong>Output:</strong> 60-80 custom images/month</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-month">Stage 5: DISTRIBUTION & CRM</div>
+                    <div class="timeline-details">
+                        <p><strong>Tech:</strong> n8n (orchestrator) + Metricool (scheduler) + GoHighLevel (CRM)</p>
+                        <p><strong>Automation:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Auto-schedule posts to 8 platforms (Instagram, TikTok, YouTube, Twitter, LinkedIn, Facebook)</li>
+                            <li>Optimal posting times via analytics</li>
+                            <li>Lead capture from bio links</li>
+                            <li>Auto-nurture via SMS/WhatsApp</li>
+                            <li>Attribution tracking (which content → which patient)</li>
+                        </ul>
+                        <p><strong>Cost:</strong> $550/month | <strong>Result:</strong> 10 organic leads/week</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Output Matrix -->
+            <div class="table-container" style="margin-top: 30px;">
+                <h3 style="color: var(--primary); margin-bottom: 15px;">Weekly Content Production (Fully Automated)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Platform</th>
+                            <th>Format</th>
+                            <th>Frequency</th>
+                            <th>Monthly Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Instagram Feed</td>
+                            <td>Carousel posts</td>
+                            <td>3x/week</td>
+                            <td>12</td>
+                        </tr>
+                        <tr>
+                            <td>Instagram Reels</td>
+                            <td>Short video</td>
+                            <td>7x/week</td>
+                            <td>28</td>
+                        </tr>
+                        <tr>
+                            <td>TikTok</td>
+                            <td>Short video</td>
+                            <td>7x/week</td>
+                            <td>28</td>
+                        </tr>
+                        <tr>
+                            <td>YouTube</td>
+                            <td>Long form</td>
+                            <td>1x/week</td>
+                            <td>4</td>
+                        </tr>
+                        <tr>
+                            <td>Blog (Website)</td>
+                            <td>SEO articles</td>
+                            <td>2x/week</td>
+                            <td>8</td>
+                        </tr>
+                        <tr>
+                            <td>Email Newsletter</td>
+                            <td>Text + links</td>
+                            <td>1x/week</td>
+                            <td>4</td>
+                        </tr>
+                        <tr>
+                            <td>Twitter/X</td>
+                            <td>Text + media</td>
+                            <td>14x/week</td>
+                            <td>56</td>
+                        </tr>
+                        <tr>
+                            <td>LinkedIn</td>
+                            <td>Professional</td>
+                            <td>3x/week</td>
+                            <td>12</td>
+                        </tr>
+                        <tr style="background: var(--light); font-weight: bold;">
+                            <td colspan="3">TOTAL</td>
+                            <td>152 pieces/month</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- SECTION: EXPANSION -->
+        <div class="section" id="expansion">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">🚀 Expansion Plan: Year 1-5</h2>
+            
+            <!-- Year 1 -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>📍 Year 1: Prove the Model (Averanda)</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Milestones</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li><strong>Month 3:</strong> 10 patients (validate product-market fit)</li>
+                        <li><strong>Month 6:</strong> 15 patients (near break-even)</li>
+                        <li><strong>Month 9:</strong> 20 patients (profitable)</li>
+                        <li><strong>Month 12:</strong> 25 patients (capacity test)</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Key Metrics to Track</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>CAC: Target <$80</li>
+                        <li>LTV: Target $12,000 (6-month tenure)</li>
+                        <li>LTV:CAC Ratio: Target 150:1</li>
+                        <li>NPS: Target 70+</li>
+                        <li>Churn: Target <5%/month</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Year 2 -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>🌎 Year 2: Multi-Location Expansion</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Location 2: Querétaro (Month 15)</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>Market: 1M people, affluent demographics</li>
+                        <li>Strategy: Clone Averanda model, leverage GrowFlow playbook</li>
+                        <li>Investment: $80K (less setup costs, proven model)</li>
+                        <li>Target: 20 patients by Month 21</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Location 3: San Miguel de Allende (Month 18)</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>Market: Expat community + wealthy Mexicans</li>
+                        <li>Premium pricing: $2,500/month (higher willingness to pay)</li>
+                        <li>Investment: $90K</li>
+                        <li>Target: 20 patients by Month 24</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Year 2 Targets</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>3 locations operational</li>
+                        <li>60 total patients (20 per location)</li>
+                        <li>$1.44M annual revenue</li>
+                        <li>$360K net profit (25% margin at scale)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Year 3-5: Platform -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>💻 Year 3-5: GrowFlow as a Product (The Real Play)</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Pivot to Platform Business</h4>
+                    <p style="margin-bottom: 15px;"><strong>GrowFlow SaaS for Wellness Clinics</strong></p>
+                    
+                    <div class="card-grid">
+                        <div class="card">
+                            <div class="card-icon">🏥</div>
+                            <div class="card-value">10,000+</div>
+                            <div class="card-label">Target Market</div>
+                            <div class="card-description">Wellness clinics in Latin America struggling with marketing</div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-icon">💵</div>
+                            <div class="card-value">$3,000</div>
+                            <div class="card-label">Monthly Subscription</div>
+                            <div class="card-description">"Get 80% of a marketing team for 20% of the cost"</div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-icon">📊</div>
+                            <div class="card-value">83%</div>
+                            <div class="card-label">SaaS Gross Margin</div>
+                            <div class="card-description">$3K revenue - $500 COGS = $2,500 gross profit</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Year 3 Target</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>100 clinic customers</li>
+                        <li>$3.6M ARR from SaaS</li>
+                        <li>Valuation at 5x ARR: $18M</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--success); margin: 20px 0 10px 0;">This is the venture-scale story investors want</h4>
+                    <p style="background: var(--light); padding: 15px; border-radius: 10px;">
+                        <strong>Exit Scenario:</strong> 200+ clinic customers on SaaS = $7.2M ARR, 80% gross margin → Strategic acquisition by Mindbody/Salesforce: $50-100M
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SECTION: RISKS -->
+        <div class="section" id="risks">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">⚠️ Risk Analysis & Mitigation</h2>
+            
+            <div class="table-container">
+                <h3 style="color: var(--primary); margin-bottom: 15px;">Critical Risks Matrix</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Risk Category</th>
+                            <th>Probability</th>
+                            <th>Impact</th>
+                            <th>Mitigation Strategy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Slow Patient Acquisition</strong></td>
+                            <td><span class="metric-badge badge-danger">High</span></td>
+                            <td><span class="metric-badge badge-danger">Critical</span></td>
+                            <td>
+                                • GrowFlow testing in Month 1<br>
+                                • Paid ads as backup<br>
+                                • Referral incentives ($500 credit)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>High Churn (>10%)</strong></td>
+                            <td><span class="metric-badge badge-warning">Medium</span></td>
+                            <td><span class="metric-badge badge-danger">High</span></td>
+                            <td>
+                                • NPS surveys monthly<br>
+                                • Proactive at-risk patient outreach<br>
+                                • Continuous service improvements
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Regulatory Issues</strong></td>
+                            <td><span class="metric-badge badge-success">Low</span></td>
+                            <td><span class="metric-badge badge-danger">High</span></td>
+                            <td>
+                                • Full legal compliance Day 1<br>
+                                • Malpractice insurance<br>
+                                • Clear patient consent forms
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>GrowFlow Failure</strong></td>
+                            <td><span class="metric-badge badge-warning">Medium</span></td>
+                            <td><span class="metric-badge badge-warning">Medium</span></td>
+                            <td>
+                                • Fallback to traditional marketing (budgeted)<br>
+                                • Hire freelance marketer ($2K/month)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Person Risk (Medical Director)</strong></td>
+                            <td><span class="metric-badge badge-success">Low</span></td>
+                            <td><span class="metric-badge badge-danger">Critical</span></td>
+                            <td>
+                                • Employment contract with non-compete<br>
+                                • Cross-train second MD by Month 6
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cash Flow Crunch</strong></td>
+                            <td><span class="metric-badge badge-warning">Medium</span></td>
+                            <td><span class="metric-badge badge-danger">Critical</span></td>
+                            <td>
+                                • Maintain $10K minimum buffer<br>
+                                • Pre-arranged line of credit ($25K)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Competitive Landscape -->
+            <div class="expandable-section">
+                <div class="expandable-header" onclick="toggleExpand(this)">
+                    <h3>🏆 Competitive Landscape</h3>
+                    <span class="expandable-icon">▼</span>
+                </div>
+                <div class="expandable-content">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Direct Competitors (Averanda/Cuernavaca)</h4>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>1. Traditional Private Hospitals (Clinica del Sol, etc.)</strong>
+                        <ul style="margin-left: 20px;">
+                            <li><strong>Weakness:</strong> Fee-for-service, no holistic approach</li>
+                            <li><strong>Our Advantage:</strong> Subscription model, integrated wellness</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>2. Solo Practitioner Clinics</strong>
+                        <ul style="margin-left: 20px;">
+                            <li><strong>Weakness:</strong> Limited services, no tech</li>
+                            <li><strong>Our Advantage:</strong> Full-service, AI-driven patient acquisition</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <strong>3. Holistic/Alternative Centers</strong>
+                        <ul style="margin-left: 20px;">
+                            <li><strong>Weakness:</strong> Lack medical credibility, fragmented</li>
+                            <li><strong>Our Advantage:</strong> MD-led, evidence-based + holistic</li>
+                        </ul>
+                    </div>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Indirect Competitors</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>Telemedicine platforms (Doctoralia, Sana)</li>
+                        <li>Gym + nutrition combos</li>
+                        <li>Mental health apps (Terapify)</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--primary); margin: 20px 0 10px 0;">Competitive Moat</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>GrowFlow IP (workflow orchestration patent potential)</li>
+                        <li>Brand reputation (premium positioning)</li>
+                        <li>Patient data network effects (personalization improves with scale)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tooltips (Hidden by default) -->
+    <div id="tooltip-container"></div>
+    
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active from all tabs and sections
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                // Add active to clicked tab
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const sectionId = this.dataset.section;
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+        
+        // Expandable sections
+        function toggleExpand(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.expandable-icon');
+            
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.classList.remove('expanded');
+            } else {
+                content.classList.add('expanded');
+                icon.classList.add('expanded');
+            }
+        }
+        
+        // Tooltip system
+        const tooltipData = {
+            'investment-ask': {
+                title: 'Investment Ask Details',
+                sections: [
+                    { label: 'Range Rationale', text: '$55K enables fast MVP validation with 3-4 month runway. $111K provides 6-7 months with premium setup and full team.' },
+                    { label: 'Use Cases', text: 'Option A for bootstrappers/angels. Option B for seed VCs/accelerators expecting longer proof-of-concept period.' },
+                    { label: 'Risk Profile', text: 'A = High risk, fast learning. B = Lower risk, brand build focus.' }
+                ]
+            },
+            'break-even': {
+                title: 'Break-Even Analysis',
+                sections: [
+                    { label: 'Calculation', text: 'Fixed Costs ($16,100) ÷ Gross Profit per Patient ($1,000) = 16.1 patients ≈ 17 patients' },
+                    { label: 'Timeline', text: 'Conservative: Month 6-7. With strong GrowFlow traction: Month 4-5.' },
+                    { label: 'Capacity Context', text: '17 patients = 42% utilization of 40-patient max capacity with current team.' }
+                ]
+            },
+            'monthly-profit': {
+                title: 'Monthly Profit at Target',
+                sections: [
+                    { label: 'Revenue', text: '20 patients × $2,000 = $40,000/month' },
+                    { label: 'COGS', text: '20 patients × $1,000 = $20,000/month' },
+                    { label: 'Fixed Costs', text: '$16,100/month (rent, payroll, tech, ops)' },
+                    { label: 'Net Profit', text: '$40K - $20K - $16.1K = $3,900/month (9.8% margin)' }
+                ]
+            },
+            'gross-margin': {
+                title: 'Gross Margin Breakdown',
+                sections: [
+                    { label: 'Revenue Components', text: 'Membership: $2,000/patient/month (includes all services)' },
+                    { label: 'COGS Composition', text: 'Practitioner time ($400), Labs ($200), Supplies ($150), Holistic ($100), Variable marketing ($100), Software ($50)' },
+                    { label: 'Industry Benchmark', text: '50% is strong for wellness clinics. Traditional clinics: 30-40%. SaaS clinics: 70-80%.' }
+                ]
+            },
+            'cac-reduction': {
+                title: 'Customer Acquisition Cost (CAC)',
+                sections: [
+                    { label: 'Traditional CAC', text: 'Wellness clinics: $200-500/patient (paid ads, sales team, traditional marketing)' },
+                    { label: 'GrowFlow CAC', text: '$40-80/patient (mostly organic through viral content, minimal paid ads)' },
+                    { label: 'How It Works', text: 'AI generates 152 content pieces/month, driving organic reach. Paid ads only for retargeting.' },
+                    { label: 'LTV:CAC Ratio', text: 'Target 150:1 (LTV $12K ÷ CAC $80) vs industry standard 3:1' }
+                ]
+            },
+            'runway': {
+                title: 'Runway Calculation',
+                sections: [
+                    { label: 'Pure Burn', text: 'Option A: 3.4 months. Option B: 6.9 months (if zero revenue)' },
+                    { label: 'With Revenue Ramp', text: 'Both options: ~7 months actual runway because revenue starts offsetting costs from Month 2-3' },
+                    { label: 'Cash-Positive', text: 'Month 5-7 when reaching 17-18 patients (break-even point)' },
+                    { label: 'Buffer Strategy', text: 'Maintain $10K minimum reserve. Pre-arrange $25K line of credit.' }
+                ]
+            },
+            'revenue-model': {
+                title: 'Membership Revenue Model',
+                sections: [
+                    { label: 'Price Point', text: '$2,000 USD/month per patient' },
+                    { label: 'What\'s Included', text: 'Unlimited medical consultations, mental health therapy, nutrition coaching, holistic therapies (yoga 2x/week, Reiki 1x/month), 24/7 support' },
+                    { label: 'Competitive Position', text: 'Traditional doctors: $30-100/visit. Holistic clinics: $500-1K/month (fragmented). We offer all-inclusive at justified premium.' },
+                    { label: 'Payment', text: 'Recurring monthly subscription (auto-charge credit card)' }
+                ]
+            },
+            'cogs-breakdown': {
+                title: 'Cost of Goods Sold (COGS)',
+                sections: [
+                    { label: 'Definition', text: 'Variable costs that scale with number of patients' },
+                    { label: 'Major Components', text: 'Practitioner time (40%), Lab work (20%), Supplies (15%), Holistic therapies (10%), Variable marketing (10%), Software (5%)' },
+                    { label: 'Optimization Opportunities', text: 'Negotiate bulk lab discounts, partner with supplement brands, increase practitioner efficiency with AI scribing' }
+                ]
+            },
+            'fixed-costs': {
+                title: 'Fixed Operating Costs',
+                sections: [
+                    { label: 'Real Estate', text: '$2,500/month (rent $2K + utilities $300 + maintenance $200)' },
+                    { label: 'Payroll', text: '$10,000/month for 5 core team members' },
+                    { label: 'Marketing & Tech', text: '$3,000/month (GrowFlow $1.6K + paid ads $800 + other $600)' },
+                    { label: 'Operations', text: '$600/month (insurance, supplies, professional services)' }
+                ]
+            }
+        };
+        
+        // Attach tooltip listeners to cards
+        document.querySelectorAll('[data-tooltip]').forEach(card => {
+            card.addEventListener('mouseenter', function(e) {
+                const tooltipKey = this.dataset.tooltip;
+                const data = tooltipData[tooltipKey];
+                
+                if (data) {
+                    showTooltip(e, data);
+                }
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                hideTooltip();
+            });
+        });
+        
+        function showTooltip(event, data) {
+            const container = document.getElementById('tooltip-container');
+            
+            let html = `<div class="tooltip active">
+                <h4>${data.title}</h4>`;
+            
+            data.sections.forEach(section => {
+                html += `<div class="tooltip-section">
+                    <strong>${section.label}:</strong> ${section.text}
+                </div>`;
+            });
+            
+            html += `</div>`;
+            container.innerHTML = html;
+            
+            const tooltip = container.querySelector('.tooltip');
+            const rect = event.target.getBoundingClientRect();
+            
+            // Position tooltip
+            tooltip.style.position = 'fixed';
+            tooltip.style.left = rect.right + 20 + 'px';
+            tooltip.style.top = rect.top + 'px';
+            
+            // Adjust if off-screen
+            const tooltipRect = tooltip.getBoundingClientRect();
+            if (tooltipRect.right > window.innerWidth) {
+                tooltip.style.left = rect.left - tooltipRect.width - 20 + 'px';
+            }
+            if (tooltipRect.bottom > window.innerHeight) {
+                tooltip.style.top = window.innerHeight - tooltipRect.height - 20 + 'px';
+            }
+        }
+        
+        function hideTooltip() {
+            document.getElementById('tooltip-container').innerHTML = '';
+        }
+        
+        // Animate progress bars on load
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
